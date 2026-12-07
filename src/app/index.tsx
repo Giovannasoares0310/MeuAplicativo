@@ -1,98 +1,171 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Button,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+// EXERCÍCIO 1 - BOAS-VINDAS
+function BoasVindas() {
+  useEffect(() => {
+    Alert.alert('Bem-vindo ao sistema!');
+  }, []);
+
+  return null;
+}
+
+// EXERCÍCIO 2 - CONTADOR
+function Contador() {
+  const [contador, setContador] = useState(0);
+  const primeiraRenderizacao = useRef(true);
+
+  useEffect(() => {
+    if (primeiraRenderizacao.current) {
+      primeiraRenderizacao.current = false;
+      return;
+    }
+
+    console.log('O contador foi alterado!');
+  }, [contador]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View style={styles.card}>
+      <Text style={styles.subtitulo}>Exercício 2 - Contador</Text>
+
+      <Text style={styles.numero}>{contador}</Text>
+
+      <View style={styles.botoes}>
+        <Button
+          title="Aumentar +"
+          onPress={() => setContador(contador + 1)}
+        />
+
+        <Button
+          title="Diminuir -"
+          onPress={() => setContador(contador - 1)}
+        />
+      </View>
+    </View>
   );
 }
 
+// EXERCÍCIO 3 - ALTERANDO O TÍTULO
+function AlterarTitulo() {
+  const [nome, setNome] = useState('');
+  const [titulo, setTitulo] = useState('Olá!');
+
+  useEffect(() => {
+    const nomeFormatado = nome.trim();
+
+    if (nomeFormatado) {
+      setTitulo(`Olá, ${nomeFormatado}!`);
+    } else {
+      setTitulo('Olá!');
+    }
+  }, [nome]);
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.subtitulo}>Exercício 3 - Alterar título</Text>
+
+      <Text style={styles.titulo}>{titulo}</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Digite seu nome"
+        value={nome}
+        onChangeText={setNome}
+      />
+    </View>
+  );
+}
+
+// TELA PRINCIPAL
 export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScrollView contentContainerStyle={styles.container}>
+      <BoasVindas />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <Text style={styles.cabecalho}>Meu Aplicativo</Text>
+      <Text style={styles.descricao}>
+        Exercícios de React Native
+      </Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <Contador />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <AlterarTitulo />
+    </ScrollView>
   );
 }
 
+// ESTILIZAÇÃO
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    flexGrow: 1,
+    backgroundColor: '#F5EFE6',
+    padding: 20,
+    paddingTop: 60,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
+
+  cabecalho: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#593B2C',
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+
+  descricao: {
+    fontSize: 16,
+    color: '#806451',
+    textAlign: 'center',
+    marginBottom: 25,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 15,
+    marginBottom: 20,
+    elevation: 3,
+  },
+
+  subtitulo: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#754C35',
+    marginBottom: 15,
+  },
+
+  numero: {
+    fontSize: 35,
+    fontWeight: 'bold',
+    color: '#593B2C',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+
+  botoes: {
+    gap: 10,
+  },
+
+  titulo: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#593B2C',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+
+  input: {
+    borderWidth: 1,
+    borderColor: '#B9A18D',
+    borderRadius: 8,
+    padding: 12,
+    backgroundColor: '#FFFFFF',
   },
 });
